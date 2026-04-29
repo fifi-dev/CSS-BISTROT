@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Bistro — Maîtrisez les sélecteurs CSS</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm-white: #faf7f2;
+    --charcoal: #1a1a2e;
+    --dark: #0f0f1a;
+    --bistro-red: #c0392b;
+    --bistro-gold: #d4a843;
+    --bistro-green: #2d6a4f;
+    --bistro-blue: #1a4a7a;
+    --highlight: #f0c040;
+    --highlight-glow: rgba(240,192,64,0.35);
+    --code-bg: #0d1117;
+    --success: #27ae60;
+    --error: #e74c3c;
+    --table-wood: #8b5e3c;
+    --plate-white: #f8f5ef;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--dark);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── BACKGROUND ─────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(192,57,43,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(26,74,122,0.15) 0%, transparent 50%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 39px,
+        rgba(255,255,255,0.02) 39px,
+        rgba(255,255,255,0.02) 40px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 39px,
+        rgba(255,255,255,0.02) 39px,
+        rgba(255,255,255,0.02) 40px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── HEADER ──────────────────────────────────── */
+  header {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 32px 20px 20px;
+    border-bottom: 1px solid rgba(212,168,67,0.2);
+    background: rgba(15,15,26,0.8);
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--cream);
+    position: relative;
+    display: inline-block;
+  }
+  .logo span { color: var(--bistro-gold); font-style: italic; }
+  .logo-subtitle {
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.45);
+    margin-top: 4px;
+    font-weight: 300;
+  }
+  .progress-bar-wrap {
+    width: min(400px, 90%);
+    margin: 14px auto 0;
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--bistro-red), var(--bistro-gold));
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  }
+  .level-counter {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+    margin-top: 8px;
+  }
+  .level-counter strong { color: var(--bistro-gold); }
+
+  /* ─── MAIN LAYOUT ─────────────────────────────── */
+  .app {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 0;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0;
+    min-height: calc(100vh - 140px);
+    position: relative; z-index: 1;
+  }
+
+  /* ─── TABLE PANEL ─────────────────────────────── */
+  .table-panel {
+    grid-column: 1 / 2;
+    grid-row: 1 / 3;
+    background: linear-gradient(160deg, #1e1206 0%, #140d04 100%);
+    border-right: 1px solid rgba(139,94,60,0.3);
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 420px;
+    position: relative;
+    overflow: hidden;
+  }
+  .table-panel::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(139,94,60,0.15)'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .table-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(212,168,67,0.5);
+    margin-bottom: 28px;
+    font-weight: 700;
+  }
+
+  /* ─── THE TABLE (la table du bistro) ─────────── */
+  .bistro-table {
+    width: min(380px, 100%);
+    background: linear-gradient(135deg, #5a3820 0%, #3d2510 100%);
+    border-radius: 12px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+    border: 1px solid rgba(139,94,60,0.4);
+    position: relative;
+  }
+  .bistro-table::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: 50%; transform: translateX(-50%);
+    width: 80%; height: 8px;
+    background: #2a1a0a;
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+
+  /* ─── FOOD ITEMS ──────────────────────────────── */
+  .plat, .boisson, .dessert {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--plate-white);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.5);
+    border: 2px solid rgba(255,255,255,0.15);
+    transition: all 0.3s ease;
+    cursor: default;
+    position: relative;
+  }
+
+  .plat:hover, .boisson:hover, .dessert:hover {
+    transform: scale(1.12);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  /* ─── BOUNCE ANIMATION (selected items) ──────── */
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-10px) scale(1.12); }
+    60% { transform: translateY(-4px) scale(1.05); }
+  }
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 var(--highlight-glow), 0 3px 10px rgba(0,0,0,0.3); }
+    50% { box-shadow: 0 0 0 12px rgba(240,192,64,0), 0 3px 10px rgba(0,0,0,0.3); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float-in {
+    from { opacity: 0; transform: scale(0.8) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .selected {
+    animation: bounce 0.6s ease, glow-pulse 1.5s ease 0.6s infinite;
+    background: #fffde0 !important;
+    border-color: var(--highlight) !important;
+    box-shadow: 0 0 0 3px var(--highlight), 0 6px 20px rgba(240,192,64,0.4) !important;
+    transform: translateY(-2px);
+    z-index: 2;
+  }
+
+  /* Table rows */
+  .table-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+  }
+
+  /* tag labels handled by JS */
+
+  .item-wrapper {
+    position: relative;
+    padding-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ─── TAG LABEL (always visible below item) ───── */
+  .item-wrapper .tag-label {
+    position: absolute;
+    bottom: 4px;
+    left: 50%; transform: translateX(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: rgba(212,168,67,0.5);
+    white-space: nowrap;
+    pointer-events: none;
+    transition: color 0.2s;
+  }
+  .item-wrapper:hover .tag-label {
+    color: var(--bistro-gold);
+  }
+
+  /* ─── HOVER TOOLTIP (full tag on hover) ─────────── */
+  .item-wrapper .tag-tooltip {
+    position: absolute;
+    bottom: calc(100% - 4px);
+    left: 50%; transform: translateX(-50%) translateY(-4px);
+    background: #0d1117;
+    border: 1px solid rgba(212,168,67,0.45);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--bistro-gold);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s, transform 0.15s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    z-index: 20;
+  }
+  .item-wrapper .tag-tooltip .attr-part {
+    color: #79b8ff;
+  }
+  .item-wrapper .tag-tooltip .val-part {
+    color: #85e89d;
+  }
+  /* Arrow */
+  .item-wrapper .tag-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%; left: 50%; transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: rgba(212,168,67,0.45);
+  }
+  .item-wrapper:hover .tag-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-8px);
+  }
+
+  /* ─── INSTRUCTION PANEL ───────────────────────── */
+  .instruction-panel {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+    background: rgba(15,15,26,0.6);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .level-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--bistro-gold);
+    font-weight: 700;
+  }
+  .level-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--bistro-gold);
+    box-shadow: 0 0 8px var(--bistro-gold);
+  }
+
+  .challenge-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--cream);
+  }
+
+  .challenge-desc {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: rgba(245,240,232,0.7);
+    font-weight: 300;
+  }
+  .challenge-desc code {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    background: rgba(212,168,67,0.12);
+    color: var(--bistro-gold);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(212,168,67,0.2);
+  }
+
+  .concept-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: rgba(192,57,43,0.15);
+    border: 1px solid rgba(192,57,43,0.3);
+    color: #e87264;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    width: fit-content;
+  }
+
+  /* ─── CODE PANEL ──────────────────────────────── */
+  .code-panel {
+    grid-column: 2 / 3;
+    grid-row: 2 / 3;
+    background: var(--code-bg);
+    padding: 28px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .css-editor-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .css-rule-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+    line-height: 1.8;
+  }
+  .css-rule-display .prop { color: #79b8ff; }
+  .css-rule-display .val { color: #85e89d; }
+  .css-rule-display .punc { color: rgba(255,255,255,0.3); }
+  .css-rule-display .selector-placeholder {
+    color: var(--bistro-gold);
+    background: rgba(212,168,67,0.08);
+    padding: 2px 4px;
+    border-radius: 3px;
+    border-bottom: 2px solid var(--bistro-gold);
+  }
+
+  .input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    border: 1px solid rgba(212,168,67,0.3);
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(0,0,0,0.4);
+    transition: border-color 0.2s;
+  }
+  .input-row:focus-within {
+    border-color: var(--bistro-gold);
+    box-shadow: 0 0 0 3px rgba(212,168,67,0.1);
+  }
+
+  .input-prefix {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    padding: 12px 14px;
+    background: rgba(212,168,67,0.08);
+    color: rgba(212,168,67,0.5);
+    border-right: 1px solid rgba(212,168,67,0.15);
+    white-space: nowrap;
+    display: flex; align-items: center;
+    user-select: none;
+  }
+
+  #selector-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.95rem;
+    color: var(--bistro-gold);
+    padding: 12px 14px;
+    caret-color: var(--bistro-gold);
+  }
+  #selector-input::placeholder { color: rgba(212,168,67,0.25); }
+
+  .submit-btn {
+    background: linear-gradient(135deg, var(--bistro-red), #a93226);
+    color: white;
+    border: none;
+    padding: 0 24px;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .submit-btn:hover {
+    background: linear-gradient(135deg, #e74c3c, var(--bistro-red));
+    letter-spacing: 0.15em;
+  }
+  .submit-btn:active { transform: scale(0.98); }
+
+  /* ─── FEEDBACK ────────────────────────────────── */
+  .feedback {
+    min-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    padding: 8px 14px;
+    border-radius: 6px;
+    display: flex; align-items: center; gap: 8px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-family: 'DM Mono', monospace;
+  }
+  .feedback.show { opacity: 1; }
+  .feedback.success {
+    background: rgba(39,174,96,0.12);
+    border: 1px solid rgba(39,174,96,0.25);
+    color: #5dcc8a;
+  }
+  .feedback.error {
+    background: rgba(231,76,60,0.12);
+    border: 1px solid rgba(231,76,60,0.25);
+    color: #e87264;
+    animation: shake 0.4s ease;
+  }
+  .feedback.hint {
+    background: rgba(212,168,67,0.08);
+    border: 1px solid rgba(212,168,67,0.2);
+    color: rgba(212,168,67,0.8);
+  }
+
+  /* ─── NAV BUTTONS ─────────────────────────────── */
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(245,240,232,0.6);
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover {
+    background: rgba(255,255,255,0.1);
+    color: var(--cream);
+    border-color: rgba(255,255,255,0.2);
+  }
+  .hint-btn {
+    background: rgba(212,168,67,0.08);
+    border-color: rgba(212,168,67,0.2);
+    color: rgba(212,168,67,0.7);
+    margin-left: auto;
+  }
+  .hint-btn:hover {
+    background: rgba(212,168,67,0.14);
+    color: var(--bistro-gold);
+  }
+
+  /* ─── LEVEL NAV ───────────────────────────────── */
+  .level-nav {
+    grid-column: 1 / 3;
+    background: rgba(10,10,18,0.8);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 18px 36px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .level-nav::-webkit-scrollbar { display: none; }
+  .level-pip {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid rgba(255,255,255,0.1);
+    color: rgba(245,240,232,0.35);
+    background: rgba(255,255,255,0.03);
+    flex-shrink: 0;
+  }
+  .level-pip:hover {
+    border-color: rgba(212,168,67,0.4);
+    color: var(--bistro-gold);
+  }
+  .level-pip.active {
+    background: var(--bistro-red);
+    border-color: var(--bistro-red);
+    color: white;
+    box-shadow: 0 0 12px rgba(192,57,43,0.5);
+  }
+  .level-pip.done {
+    background: rgba(45,106,79,0.3);
+    border-color: rgba(45,106,79,0.5);
+    color: #5dcc8a;
+  }
+
+  /* ─── SUCCESS OVERLAY ─────────────────────────── */
+  .success-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .success-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .success-card {
+    background: linear-gradient(135deg, #1a1206, #0f0a03);
+    border: 1px solid rgba(212,168,67,0.4);
+    border-radius: 20px;
+    padding: 48px 56px;
+    text-align: center;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,168,67,0.1);
+    max-width: 420px;
+    animation: float-in 0.5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .success-emoji { font-size: 3.5rem; margin-bottom: 16px; display: block; }
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--bistro-gold);
+    margin-bottom: 8px;
+  }
+  .success-msg {
+    font-size: 0.9rem;
+    color: rgba(245,240,232,0.6);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  .success-next {
+    background: linear-gradient(135deg, var(--bistro-gold), #b8902e);
+    color: #1a1206;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(212,168,67,0.3);
+  }
+  .success-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(212,168,67,0.4);
+  }
+
+  /* ─── FINAL SCREEN ────────────────────────────── */
+  .final-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 140px);
+    text-align: center;
+    padding: 60px 20px;
+    position: relative; z-index: 1;
+    animation: fadeInUp 0.8s ease;
+  }
+  .final-screen.show { display: flex; }
+  .final-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    color: var(--bistro-gold);
+    margin: 24px 0 16px;
+  }
+  .final-msg {
+    font-size: 1.05rem;
+    color: rgba(245,240,232,0.65);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 32px;
+  }
+  .restart-btn {
+    background: transparent;
+    border: 2px solid var(--bistro-gold);
+    color: var(--bistro-gold);
+    padding: 14px 36px;
+    border-radius: 8px;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .restart-btn:hover {
+    background: var(--bistro-gold);
+    color: #1a1206;
+  }
+
+  /* ─── RESPONSIVE ──────────────────────────────── */
+  @media (max-width: 768px) {
+    .app {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+    }
+    .table-panel {
+      grid-column: 1; grid-row: 1;
+      min-height: 280px;
+      padding: 28px 20px;
+    }
+    .instruction-panel {
+      grid-column: 1; grid-row: 2;
+      padding: 24px 20px;
+    }
+    .code-panel {
+      grid-column: 1; grid-row: 3;
+      padding: 24px 20px;
+    }
+    .level-nav { grid-column: 1; }
+  }
+
+  /* ─── EXAMPLE BLOCK ──────────────────────────────── */
+  .example-block {
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-left: 3px solid rgba(212,168,67,0.5);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.9;
+    color: rgba(245,240,232,0.55);
+  }
+  .example-block .ex-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(212,168,67,0.45);
+    margin-bottom: 6px;
+    display: block;
+    font-family: 'Lato', sans-serif;
+    font-weight: 700;
+  }
+  .example-block .ex-selector { color: #f0c040; }
+  .example-block .ex-prop     { color: #79b8ff; }
+  .example-block .ex-val      { color: #85e89d; }
+  .example-block .ex-punc     { color: rgba(255,255,255,0.25); }
+  .example-block .ex-comment  { color: rgba(255,255,255,0.25); font-style: italic; }
+
+  /* ─── PARENT CONTAINER LABELS ────────────────────── */
+  .parent-container {
+    position: relative;
+    border: 1px dashed rgba(212,168,67,0.35);
+    border-radius: 10px;
+    padding: 14px 12px 10px;
+    margin: 6px 0;
+    background: rgba(212,168,67,0.04);
+  }
+  .parent-container > .parent-label {
+    position: absolute;
+    top: -10px; left: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    background: #1a1206;
+    border: 1px solid rgba(212,168,67,0.4);
+    color: var(--bistro-gold);
+    padding: 1px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .parent-container > .parent-label .pl-attr { color: #79b8ff; }
+  .parent-container > .parent-label .pl-val  { color: #85e89d; }
+  .parent-container.dim-children plat,
+  .parent-container.dim-children boisson,
+  .parent-container.dim-children dessert {
+    opacity: 0.45;
+  }
+  .sub-container {
+    display: inline-block;
+    border: 1px dashed rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 6px 8px;
+    background: rgba(0,0,0,0.25);
+    position: relative;
+    margin: 4px;
+    vertical-align: middle;
+  }
+  .sub-container > .parent-label {
+    position: absolute;
+    top: -9px; left: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    background: #120d04;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.35);
+    padding: 1px 6px;
+    border-radius: 3px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CSS <span>Bistro</span></div>
+  <div class="logo-subtitle">Maîtrisez les sélecteurs CSS en jouant</div>
+  <div style="font-size:0.65rem;letter-spacing:0.15em;color:rgba(245,240,232,0.25);margin-top:6px;font-weight:300;">
+    Conçu par <span style="color:rgba(212,168,67,0.6);font-weight:700;">Fideline</span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="level-counter">Niveau <strong id="level-display">1</strong> sur <strong id="total-display">14</strong></div>
+</header>
+
+<div class="app" id="game-app">
+  <!-- TABLE PANEL -->
+  <div class="table-panel">
+    <div class="table-label">La table du bistro</div>
+    <div class="bistro-table" id="bistro-table">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- INSTRUCTION PANEL -->
+  <div class="instruction-panel">
+    <div class="level-badge">
+      <div class="level-dot"></div>
+      <span id="badge-text">Niveau 1</span>
+    </div>
+    <div class="concept-tag" id="concept-tag">Sélecteur de type</div>
+    <h2 class="challenge-title" id="challenge-title">Chargement…</h2>
+    <p class="challenge-desc" id="challenge-desc"></p>
+    <div class="example-block" id="challenge-example" style="display:none"></div>
+  </div>
+
+  <!-- CODE PANEL -->
+  <div class="code-panel">
+    <div class="css-editor-label">/* Entrez votre sélecteur CSS */</div>
+    <div class="css-rule-display">
+      <span class="selector-placeholder" id="selector-preview">?</span>
+      <span class="punc"> {</span><br>
+      &nbsp;&nbsp;<span class="prop">animation</span><span class="punc">:</span> <span class="val">bounce 0.6s ease</span><span class="punc">;</span><br>
+      <span class="punc">}</span>
+    </div>
+
+    <div class="input-row">
+      <span class="input-prefix">sélecteur ›</span>
+      <input type="text" id="selector-input" placeholder="Tapez votre sélecteur ici…" autocomplete="off" spellcheck="false" />
+      <button class="submit-btn" onclick="checkAnswer()">Valider</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="prevLevel()">← Préc.</button>
+      <button class="nav-btn" onclick="nextLevel()">Suiv. →</button>
+      <button class="nav-btn hint-btn" onclick="showHint()">💡 Indice</button>
+    </div>
+  </div>
+
+  <!-- LEVEL NAV -->
+  <div class="level-nav" id="level-nav"></div>
+</div>
+
+<!-- FINAL SCREEN -->
+<div class="final-screen" id="final-screen">
+  <div style="font-size:5rem">🏆</div>
+  <h2 class="final-title">Félicitations, Chef !</h2>
+  <p class="final-msg">Vous maîtrisez maintenant tous les sélecteurs CSS fondamentaux. Vous pouvez styler n'importe quelle table — celle d'un bistro ou d'un navigateur !</p>
+  <button class="restart-btn" onclick="restartGame()">🔄 Rejouer depuis le début</button>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-card">
+    <span class="success-emoji" id="success-emoji">🎉</span>
+    <h3 class="success-title" id="success-title">Parfait !</h3>
+    <p class="success-msg" id="success-msg"></p>
+    <button class="success-next" onclick="closeSuccessAndNext()">Niveau suivant →</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+//  LEVELS DATA
+// ─────────────────────────────────────────────────────────────
+const levels = [
+  {
+    id: 1,
+    concept: "Sélecteur de type",
+    title: "Sélectionnez tous les plats",
+    desc: "Le <code>sélecteur de type</code> cible tous les éléments d'une balise HTML donnée. Pour sélectionner tous les <code>&lt;plat&gt;</code> de la table, tapez simplement le nom de la balise.",
+    hint: "Le nom de la balise, sans rien d'autre.",
+    example: `<span class="ex-selector">h1</span> <span class="ex-punc">{</span> <span class="ex-prop">color</span><span class="ex-punc">:</span> <span class="ex-val">red</span><span class="ex-punc">; }</span> <span class="ex-comment">/* tous les &lt;h1&gt; */</span>`,
+    answer: ["plat"],
+    table: `
+      <div class="table-row">
+        <div class="item-wrapper"><plat class="plat">🥗</plat></div>
+        <div class="item-wrapper"><boisson class="boisson">🍷</boisson></div>
+        <div class="item-wrapper"><plat class="plat">🥩</plat></div>
+        <div class="item-wrapper"><dessert class="dessert">🍮</dessert></div>
+        <div class="item-wrapper"><plat class="plat">🥐</plat></div>
+      </div>
+    `,
+    selectTargets: el => el.tagName.toLowerCase() === 'plat',
+    successMsg: "Bravo ! plat cible tous les éléments <plat> de la page. C'est le sélecteur de type — le plus simple qui soit !",
+    emoji: "🥗"
+  },
+  {
+    id: 2,
+    concept: "Sélecteur de classe",
+    title: "Sélectionnez les boissons chaudes",
+    desc: "Le <code>sélecteur de classe</code> cible les éléments ayant une <code>class</code> spécifique. Il commence par un point <code>.</code> suivi du nom de la classe.",
+    hint: "Commencez par un point, puis le nom de la classe.",
+    example: `<span class="ex-selector">.sucré</span> <span class="ex-punc">{</span> <span class="ex-prop">color</span><span class="ex-punc">:</span> <span class="ex-val">pink</span><span class="ex-punc">; }</span> <span class="ex-comment">/* tous les éléments avec class="sucré" */</span>`,
+    answer: [".chaude", ".chaud"],
+    table: `
+      <div class="table-row">
+        <div class="item-wrapper"><boisson class="boisson chaude">☕</boisson></div>
+        <div class="item-wrapper"><boisson class="boisson">🍹</boisson></div>
+        <div class="item-wrapper"><boisson class="boisson chaude">🫖</boisson></div>
+        <div class="item-wrapper"><boisson class="boisson">🧃</boisson></div>
+        <div class="item-wrapper"><boisson class="boisson chaude">🍵</boisson></div>
+      </div>
+    `,
+    selectTargets: el => el.classList.contains('chaude'),
+    successMsg: "Excellent ! .chaude cible uniquement les éléments qui ont cette classe. Le point (.) est la clé du sélecteur de classe !",
+    emoji: "☕"
+  },
+  {
+    id: 3,
+    concept: "Sélecteur d'ID",
+    title: "Sélectionnez le plat du chef",
+    desc: "Le <code>sélecteur d'ID</code> cible un élément unique ayant un attribut <code>id</code> précis. Il commence par un dièse <code>#</code>. Un ID est unique sur une page.",
+    hint: "Commencez par #, puis le nom de l'ID.",
+    example: `<span class="ex-selector">#special</span> <span class="ex-punc">{</span> <span class="ex-prop">border</span><span class="ex-punc">:</span> <span class="ex-val">2px solid gold</span><span class="ex-punc">; }</span> <span class="ex-comment">/* l'unique élément id="special" */</span>`,
+    answer: ["#chef"],
+    table: `
+      <div class="table-row">
+        <div class="item-wrapper"><plat class="plat">🥗</plat></div>
+        <div class="item-wrapper"><plat class="plat" id="chef">👨‍🍳</plat></div>
+        <div class="item-wrapper"><plat class="plat">🍖</plat></div>
+        <div class="item-wrapper"><dessert class="dessert">🍰</dessert></div>
+      </div>
+    `,
+    selectTargets: el => el.id === 'chef',
+    successMsg: "Parfait ! #chef cible l'élément avec id='chef'. L'ID est unique — comme la spécialité du chef !",
+    emoji: "👨‍🍳"
+  },
+  {
+    id: 4,
+    concept: "Sélecteur universel",
+    title: "Sélectionnez tout ce qui est sur la table",
+    desc: "Le <code>sélecteur universel</code> <code>*</code> cible absolument tous les éléments. Il est très puissant, à utiliser avec précaution !",
+    hint: "Un simple astérisque suffit.",
+    example: `<span class="ex-selector">*</span> <span class="ex-punc">{</span> <span class="ex-prop">box-sizing</span><span class="ex-punc">:</span> <span class="ex-val">border-box</span><span class="ex-punc">; }</span> <span class="ex-comment">/* absolument tout */</span>`,
+    answer: ["*"],
+    table: `
+      <div class="table-row">
+        <div class="item-wrapper"><plat class="plat">🥐</plat></div>
+        <div class="item-wrapper"><boisson class="boisson">🍾</boisson></div>
+        <div class="item-wrapper"><dessert class="dessert">🧁</dessert></div>
+        <div class="item-wrapper"><plat class="plat">🧀</plat></div>
+      </div>
+    `,
+    selectTargets: el => ['plat','boisson','dessert'].includes(el.tagName.toLowerCase()),
+    successMsg: "Magnifique ! * sélectionne tout sans exception. C'est le sélecteur le plus universel — comme un menu dégustation complet !",
+    emoji: "🍽️"
+  },
+  {
+    id: 5,
+    concept: "Combinaison type + classe",
+    title: "Les desserts glacés uniquement",
+    desc: "On peut combiner un <code>sélecteur de type</code> et une <code>classe</code> pour être plus précis : <code>type.classe</code> cible les éléments de ce type ayant cette classe.",
+    hint: "Collez le nom de la balise et la classe sans espace.",
+    example: `<span class="ex-selector">p.intro</span> <span class="ex-punc">{</span> <span class="ex-prop">font-size</span><span class="ex-punc">:</span> <span class="ex-val">1.2rem</span><span class="ex-punc">; }</span> <span class="ex-comment">/* &lt;p class="intro"&gt; uniquement */</span>`,
+    answer: ["dessert.glace", "dessert.glacé"],
+    table: `
+      <div class="table-row">
+        <div class="item-wrapper"><dessert class="dessert glace">🍦</dessert></div>
+        <div class="item-wrapper"><dessert class="dessert">🍮</dessert></div>
+        <div class="item-wrapper"><plat class="plat glace">🥗</plat></div>
+        <div class="item-wrapper"><dessert class="dessert glace">🍧</dessert></div>
+        <div class="item-wrapper"><dessert class="dessert">🎂</dessert></div>
+      </div>
+    `,
+    selectTargets: el => el.tagName.toLowerCase() === 'dessert' && el.classList.contains('glace'),
+    successMsg: "Très bien ! dessert.glace combine le type et la classe. Cela évite de cibler les plats qui auraient aussi la classe 'glace' !",
+    emoji: "🍦"
+  },
+  {
+    id: 6,
+    concept: "Sélecteur descendant",
+    title: "Les plats dans le plateau",
+    desc: "Le <code>sélecteur descendant</code> <code>A B</code> cible les éléments <code>B</code> qui se trouvent à l'intérieur de <code>A</code>, à n'importe quel niveau de profondeur.",
+    hint: "Deux noms de balises séparés par un espace.",
+    example: `<span class="ex-selector">nav a</span> <span class="ex-punc">{</span> <span class="ex-prop">color</span><span class="ex-punc">:</span> <span class="ex-val">white</span><span class="ex-punc">; }</span> <span class="ex-comment">/* tous les &lt;a&gt; dans &lt;nav&gt; */</span>`,
+    answer: ["plateau plat"],
+    table: `
+      <div class="parent-container">
+        <span class="parent-label">&lt;plateau&gt;</span>
+        <div class="table-row">
+          <plateau style="display:contents">
+            <div class="item-wrapper"><plat class="plat">🥩</plat></div>
+            <div class="item-wrapper"><plat class="plat">🥗</plat></div>
+          </plateau>
+        </div>
+      </div>
+      <div class="table-row" style="margin-top:14px">
+        <div class="item-wrapper"><plat class="plat">🍖</plat></div>
+        <div class="item-wrapper"><boisson class="boisson">🍷</boisson></div>
+      </div>
+    `,
+    selectTargets: el => {
+      if (el.tagName.toLowerCase() !== 'plat') return false;
+      let p = el.parentElement;
+      while(p) {
+        if (p.tagName.toLowerCase() === 'plateau') return true;
+        p = p.parentElement;
+      }
+      return false;
+    },
+    successMsg: "Bravo ! plateau plat sélectionne les éléments <plat> qui sont dans un <plateau>. L'espace signifie 'à l'intérieur de' !",
+    emoji: "🫙"
+  },
+  {
+    id: 7,
+    concept: "Enfant direct >",
+    title: "Les enfants directs du menu",
+    desc: "Le <code>sélecteur enfant direct</code> <code>A > B</code> cible uniquement les éléments <code>B</code> qui sont des enfants <em>directs</em> de <code>A</code> — pas les petits-enfants.",
+    hint: "Utilisez le signe > entre les deux balises.",
+    example: `<span class="ex-selector">ul > li</span> <span class="ex-punc">{</span> <span class="ex-prop">list-style</span><span class="ex-punc">:</span> <span class="ex-val">none</span><span class="ex-punc">; }</span> <span class="ex-comment">/* &lt;li&gt; enfants directs de &lt;ul&gt; seulement */</span>`,
+    answer: ["menu > plat"],
+    table: `
+      <div class="parent-container">
+        <span class="parent-label">&lt;menu&gt;</span>
+        <menu style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;list-style:none;">
+          <div class="item-wrapper"><plat class="plat">🥐</plat></div>
+          <div class="sub-container">
+            <span class="parent-label">&lt;section&gt;</span>
+            <section style="display:block;">
+              <div class="item-wrapper" style="padding-top:6px"><plat class="plat">🥗</plat></div>
+            </section>
+          </div>
+          <div class="item-wrapper"><plat class="plat">🧀</plat></div>
+        </menu>
+      </div>
+    `,
+    selectTargets: el => {
+      if (el.tagName.toLowerCase() !== 'plat') return false;
+      return el.parentElement && el.parentElement.tagName.toLowerCase() === 'menu';
+    },
+    successMsg: "Excellent ! menu > plat ne cible QUE les <plat> directement dans <menu>, pas ceux imbriqués plus profondément.",
+    emoji: "📋"
+  },
+  {
+    id: 8,
+    concept: "Sélecteur adjacent +",
+    title: "La boisson juste après le plat",
+    desc: "Le <code>sélecteur adjacent</code> <code>A + B</code> cible l'élément <code>B</code> qui suit <em>immédiatement</em> <code>A</code> dans le DOM.",
+    hint: "Utilisez le signe + entre les deux balises.",
+    example: `<span class="ex-selector">h2 + p</span> <span class="ex-punc">{</span> <span class="ex-prop">margin-top</span><span class="ex-punc">:</span> <span class="ex-val">0</span><span class="ex-punc">; }</span> <span class="ex-comment">/* le &lt;p&gt; juste après un &lt;h2&gt; */</span>`,
+    answer: ["plat + boisson"],
+    table: `
+      <div class="table-row" style="gap:6px;flex-wrap:wrap;justify-content:center;">
+        <div class="item-wrapper"><boisson class="boisson">🧃</boisson></div>
+        <div class="item-wrapper"><plat class="plat">🥩</plat></div>
+        <div class="item-wrapper"><boisson class="boisson">🍷</boisson></div>
+        <div class="item-wrapper"><dessert class="dessert">🍮</dessert></div>
+        <div class="item-wrapper"><plat class="plat">🥗</plat></div>
+        <div class="item-wrapper"><boisson class="boisson">🍹</boisson></div>
+      </div>
+    `,
+    selectTargets: el => {
+      if (el.tagName.toLowerCase() !== 'boisson') return false;
+      const prev = el.closest('.item-wrapper')?.previousElementSibling?.querySelector('plat, .plat');
+      if (prev) return true;
+      // Check previous sibling item-wrapper contains plat
+      const wrapper = el.closest('.item-wrapper');
+      if (!wrapper) return false;
+      const prevW = wrapper.previousElementSibling;
+      if (!prevW) return false;
+      const prevEl = prevW.querySelector('plat') || prevW.querySelector('.plat:not(boisson):not(dessert)');
+      return prevEl && prevEl.tagName.toLowerCase() === 'plat';
+    },
+    successMsg: "Super ! plat + boisson cible la boisson qui vient juste après un plat. Comme associer le vin au bon plat !",
+    emoji: "🍷"
+  },
+  {
+    id: 9,
+    concept: "Sélecteur général ~",
+    title: "Tous les desserts après le plat",
+    desc: "Le <code>sélecteur général de frères</code> <code>A ~ B</code> cible tous les éléments <code>B</code> qui suivent <code>A</code> (pas seulement le premier).",
+    hint: "Utilisez le tilde ~ entre les deux balises.",
+    example: `<span class="ex-selector">h2 ~ p</span> <span class="ex-punc">{</span> <span class="ex-prop">color</span><span class="ex-punc">:</span> <span class="ex-val">gray</span><span class="ex-punc">; }</span> <span class="ex-comment">/* tous les &lt;p&gt; frères après &lt;h2&gt; */</span>`,
+    answer: ["plat ~ dessert"],
+    table: `
+      <div class="table-row" style="gap:6px;flex-wrap:wrap;justify-content:center;">
+        <div class="item-wrapper"><dessert class="dessert">🍰</dessert></div>
+        <div class="item-wrapper"><plat class="plat">🥩</plat></div>
+        <div class="item-wrapper"><boisson class="boisson">🍷</boisson></div>
+        <div class="item-wrapper"><dessert class="dessert">🍮</dessert></div>
+        <div class="item-wrapper"><dessert class="dessert">🧁</dessert></div>
+      </div>
+    `,
+    selectTargets: el => {
+      if (el.tagName.toLowerCase() !== 'dessert') return false;
+      const wrapper = el.closest('.item-wrapper');
+      if (!wrapper) return false;
+      let prev = wrapper.previousElementSibling;
+      while(prev) {
+        const inner = prev.querySelector('plat');
+        if (inner && inner.tagName.toLowerCase() === 'plat') return true;
+        prev = prev.previousElementSibling;
+      }
+      return false;
+    },
+    successMsg: "Parfait ! plat ~ dessert cible TOUS les desserts qui suivent un plat, pas seulement le premier. ~ est plus large que + !",
+    emoji: "🍮"
+  },
+  {
+    id: 10,
+    concept: ":first-child",
+    title: "Le premier plat servi",
+    desc: "La pseudo-classe <code>:first-child</code> cible un élément s'il est le <em>premier enfant</em> de son parent.",
+    hint: "Utilisez : suivi de first-child après le nom de la balise.",
+    example: `<span class="ex-selector">li:first-child</span> <span class="ex-punc">{</span> <span class="ex-prop">font-weight</span><span class="ex-punc">:</span> <span class="ex-val">bold</span><span class="ex-punc">; }</span> <span class="ex-comment">/* le premier &lt;li&gt; de son parent */</span>`,
+    answer: ["plat:first-child"],
+    table: `
+      <div class="table-row" style="gap:6px;flex-wrap:wrap;justify-content:center;">
+        <div class="item-wrapper"><plat class="plat">🥐</plat></div>
+        <div class="item-wrapper"><plat class="plat">🥗</plat></div>
+        <div class="item-wrapper"><plat class="plat">🥩</plat></div>
+        <div class="item-wrapper"><boisson class="boisson">🍷</boisson></div>
+      </div>
+    `,
+    selectTargets: el => {
+      if (el.tagName.toLowerCase() !== 'plat') return false;
+      const wrapper = el.closest('.item-wrapper');
+      return wrapper && wrapper === wrapper.parentElement.firstElementChild;
+    },
+    successMsg: "Bravo ! plat:first-child cible le premier <plat> qui est aussi le premier enfant de son parent. Le premier servi est le premier à être stylé !",
+    emoji: "🥐"
+  },
+  {
+    id: 11,
+    concept: ":last-child",
+    title: "Le dernier dessert sur la table",
+    desc: "La pseudo-classe <code>:last-child</code> cible un élément s'il est le <em>dernier enfant</em> de son parent. L'opposé de <code>:first-child</code>.",
+    hint: "Même principe que first-child, mais pour le dernier.",
+    example: `<span class="ex-selector">li:last-child</span> <span class="ex-punc">{</span> <span class="ex-prop">border-bottom</span><span class="ex-punc">:</span> <span class="ex-val">none</span><span class="ex-punc">; }</span> <span class="ex-comment">/* le dernier &lt;li&gt; */</span>`,
+    answer: ["dessert:last-child"],
+    table: `
+      <div class="table-row" style="gap:6px;flex-wrap:wrap;justify-content:center;">
+        <div class="item-wrapper"><dessert class="dessert">🍰</dessert></div>
+        <div class="item-wrapper"><plat class="plat">🥩</plat></div>
+        <div class="item-wrapper"><dessert class="dessert">🧁</dessert></div>
+        <div class="item-wrapper"><dessert class="dessert">🍮</dessert></div>
+      </div>
+    `,
+    selectTargets: el => {
+      if (el.tagName.toLowerCase() !== 'dessert') return false;
+      const wrapper = el.closest('.item-wrapper');
+      return wrapper && wrapper === wrapper.parentElement.lastElementChild;
+    },
+    successMsg: "Magnifique ! dessert:last-child attrape le dernier des desserts. Toujours garder le meilleur pour la fin !",
+    emoji: "🍮"
+  },
+  {
+    id: 12,
+    concept: ":nth-child()",
+    title: "Le 2e et le 4e plat",
+    desc: "La pseudo-classe <code>:nth-child(n)</code> cible un élément selon sa position parmi les frères. On peut utiliser des nombres, <code>odd</code>/<code>even</code>, ou des formules comme <code>2n</code>.",
+    hint: "Utilisez :nth-child() avec une formule pour les positions paires.",
+    example: `<span class="ex-selector">tr:nth-child(odd)</span> <span class="ex-punc">{</span> <span class="ex-prop">background</span><span class="ex-punc">:</span> <span class="ex-val">#f5f5f5</span><span class="ex-punc">; }</span> <span class="ex-comment">/* lignes impaires d'un tableau */</span>`,
+    answer: ["plat:nth-child(even)", "plat:nth-child(2n)"],
+    table: `
+      <div class="table-row" style="gap:6px;flex-wrap:wrap;justify-content:center;">
+        <div class="item-wrapper"><plat class="plat">1️⃣</plat></div>
+        <div class="item-wrapper"><plat class="plat">2️⃣</plat></div>
+        <div class="item-wrapper"><plat class="plat">3️⃣</plat></div>
+        <div class="item-wrapper"><plat class="plat">4️⃣</plat></div>
+        <div class="item-wrapper"><plat class="plat">5️⃣</plat></div>
+      </div>
+    `,
+    selectTargets: el => {
+      if (el.tagName.toLowerCase() !== 'plat') return false;
+      const wrapper = el.closest('.item-wrapper');
+      if (!wrapper) return false;
+      const siblings = Array.from(wrapper.parentElement.children);
+      const idx = siblings.indexOf(wrapper) + 1;
+      return idx % 2 === 0;
+    },
+    successMsg: "Excellent ! plat:nth-child(even) ou plat:nth-child(2n) cible les plats aux positions paires. Parfait pour les rayures en CSS !",
+    emoji: "🔢"
+  },
+  {
+    id: 13,
+    concept: "Sélecteur d'attribut",
+    title: "Les boissons sans alcool",
+    desc: "Le <code>sélecteur d'attribut</code> <code>[attr='valeur']</code> cible les éléments ayant un attribut avec une valeur précise. Très utile pour filtrer selon les données !",
+    hint: "Utilisez des crochets [] avec l'attribut data-type='sans-alcool'.",
+    example: `<span class="ex-selector">input[type="email"]</span> <span class="ex-punc">{</span> <span class="ex-prop">border-color</span><span class="ex-punc">:</span> <span class="ex-val">blue</span><span class="ex-punc">; }</span> <span class="ex-comment">/* &lt;input type="email"&gt; */</span>`,
+    answer: ["boisson[data-type='sans-alcool']", 'boisson[data-type="sans-alcool"]', "[data-type='sans-alcool']", '[data-type="sans-alcool"]'],
+    table: `
+      <div class="table-row" style="gap:6px;flex-wrap:wrap;justify-content:center;">
+        <div class="item-wrapper"><boisson class="boisson" data-type="alcool" data-nom="vin">🍷</boisson></div>
+        <div class="item-wrapper"><boisson class="boisson" data-type="sans-alcool" data-nom="eau">💧</boisson></div>
+        <div class="item-wrapper"><boisson class="boisson" data-type="alcool" data-nom="bière">🍺</boisson></div>
+        <div class="item-wrapper"><boisson class="boisson" data-type="sans-alcool" data-nom="jus">🧃</boisson></div>
+        <div class="item-wrapper"><boisson class="boisson" data-type="sans-alcool" data-nom="thé">🍵</boisson></div>
+      </div>
+    `,
+    selectTargets: el => el.tagName.toLowerCase() === 'boisson' && el.getAttribute('data-type') === 'sans-alcool',
+    successMsg: "Super ! Les sélecteurs d'attributs sont puissants pour filtrer selon les données. Idéal pour gérer des variantes !",
+    emoji: "💧"
+  },
+  {
+    id: 14,
+    concept: ":not()",
+    title: "Tout sauf les desserts",
+    desc: "La pseudo-classe <code>:not(sélecteur)</code> cible tous les éléments qui <em>ne correspondent pas</em> au sélecteur donné. C'est la négation en CSS !",
+    hint: "Utilisez * avec :not() pour exclure les desserts.",
+    example: `<span class="ex-selector">p:not(.intro)</span> <span class="ex-punc">{</span> <span class="ex-prop">opacity</span><span class="ex-punc">:</span> <span class="ex-val">0.6</span><span class="ex-punc">; }</span> <span class="ex-comment">/* tous les &lt;p&gt; sauf class="intro" */</span>`,
+    answer: ["*:not(dessert)", ":not(dessert)", "plat:not(dessert)", "boisson:not(dessert)"],
+    table: `
+      <div class="table-row" style="gap:6px;flex-wrap:wrap;justify-content:center;">
+        <div class="item-wrapper"><plat class="plat">🥗</plat></div>
+        <div class="item-wrapper"><dessert class="dessert">🍰</dessert></div>
+        <div class="item-wrapper"><boisson class="boisson">🍷</boisson></div>
+        <div class="item-wrapper"><dessert class="dessert">🧁</dessert></div>
+        <div class="item-wrapper"><plat class="plat">🥩</plat></div>
+        <div class="item-wrapper"><boisson class="boisson">☕</boisson></div>
+      </div>
+    `,
+    selectTargets: el => ['plat','boisson'].includes(el.tagName.toLowerCase()),
+    successMsg: "Bravo, Chef ! :not() est l'un des sélecteurs les plus élégants. Vous avez terminé le menu — vous êtes un vrai CSS Sommelier !",
+    emoji: "🏆"
+  }
+];
+
+// ─────────────────────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────────────────────
+let currentLevel = 0;
+let completed = new Set();
+let hintCount = 0;
+
+// ─────────────────────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────────────────────
+function init() {
+  document.getElementById('total-display').textContent = levels.length;
+  buildLevelNav();
+  loadLevel(0);
+
+  document.getElementById('selector-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkAnswer();
+  });
+  document.getElementById('selector-input').addEventListener('input', e => {
+    document.getElementById('selector-preview').textContent = e.target.value || '?';
+  });
+}
+
+function buildLevelNav() {
+  const nav = document.getElementById('level-nav');
+  nav.innerHTML = '';
+  levels.forEach((l, i) => {
+    const pip = document.createElement('button');
+    pip.className = 'level-pip' + (i === 0 ? ' active' : '');
+    pip.textContent = i + 1;
+    pip.onclick = () => loadLevel(i);
+    nav.appendChild(pip);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+//  LOAD LEVEL
+// ─────────────────────────────────────────────────────────────
+function loadLevel(index) {
+  currentLevel = index;
+  hintCount = 0;
+  const lv = levels[index];
+
+  // Update header
+  document.getElementById('level-display').textContent = index + 1;
+  const pct = (completed.size / levels.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // Update instruction
+  document.getElementById('badge-text').textContent = `Niveau ${index + 1} — ${lv.concept}`;
+  document.getElementById('concept-tag').textContent = lv.concept;
+  document.getElementById('challenge-title').textContent = lv.title;
+  document.getElementById('challenge-desc').innerHTML = lv.desc;
+
+  // Render example block
+  const exEl = document.getElementById('challenge-example');
+  if (lv.example) {
+    exEl.innerHTML = '<span class="ex-label">Exemple</span>' + lv.example;
+    exEl.style.display = 'block';
+  } else {
+    exEl.style.display = 'none';
+  }
+
+  // Update table
+  document.getElementById('bistro-table').innerHTML = lv.table;
+
+  // Inject tag labels + tooltips on every item-wrapper
+  document.querySelectorAll('#bistro-table .item-wrapper').forEach(wrapper => {
+    const el = wrapper.querySelector('plat, boisson, dessert');
+    if (!el) return;
+    const tag = el.tagName.toLowerCase();
+
+    // Build tooltip HTML with colored attributes
+    let parts = '&lt;<span style="color:var(--bistro-gold)">' + tag + '</span>';
+    if (el.id) {
+      parts += ' <span class="attr-part">id</span>="<span class="val-part">' + el.id + '</span>"';
+    }
+    el.classList.forEach(c => {
+      if (c !== tag) parts += ' <span class="attr-part">class</span>="<span class="val-part">' + c + '</span>"';
+    });
+    for (const attr of el.attributes) {
+      if (['id','class'].includes(attr.name)) continue;
+      parts += ' <span class="attr-part">' + attr.name + '</span>="<span class="val-part">' + attr.value + '</span>"';
+    }
+    parts += '&gt;';
+
+    // Short label always visible below
+    const label = document.createElement('span');
+    label.className = 'tag-label';
+    label.textContent = '<' + tag + '>';
+    wrapper.appendChild(label);
+
+    // Full tooltip on hover
+    const tooltip = document.createElement('span');
+    tooltip.className = 'tag-tooltip';
+    tooltip.innerHTML = parts;
+    wrapper.appendChild(tooltip);
+  });
+
+  // Clear input & feedback
+  document.getElementById('selector-input').value = '';
+  document.getElementById('selector-preview').textContent = '?';
+  clearFeedback();
+
+  // Update nav pips
+  document.querySelectorAll('.level-pip').forEach((p, i) => {
+    p.className = 'level-pip';
+    if (i === index) p.classList.add('active');
+    else if (completed.has(i)) p.classList.add('done');
+  });
+
+  // Focus input
+  setTimeout(() => document.getElementById('selector-input').focus(), 100);
+}
+
+// ─────────────────────────────────────────────────────────────
+//  CHECK ANSWER
+// ─────────────────────────────────────────────────────────────
+function checkAnswer() {
+  const input = document.getElementById('selector-input').value.trim();
+  if (!input) return;
+
+  const lv = levels[currentLevel];
+  const normalized = input.toLowerCase().replace(/\s+/g,' ');
+
+  // Check if answer matches accepted answers
+  const isCorrect = lv.answer.some(a => a.toLowerCase().replace(/\s+/g,' ') === normalized);
+
+  if (isCorrect) {
+    // Animate selected items
+    selectItems(lv.selectTargets);
+    setTimeout(() => showSuccess(lv), 600);
+    completed.add(currentLevel);
+    document.querySelectorAll('.level-pip')[currentLevel].classList.add('done');
+  } else {
+    // Try to run the selector to give smarter feedback
+    try {
+      const table = document.getElementById('bistro-table');
+      const matched = table.querySelectorAll(input);
+      const expectedCount = Array.from(table.querySelectorAll('plat, boisson, dessert'))
+        .filter(lv.selectTargets).length;
+
+      if (matched.length === 0) {
+        showFeedback('error', '✗ Aucun élément sélectionné. Vérifiez votre syntaxe.');
+      } else if (matched.length < expectedCount) {
+        selectItems(el => matched.length > 0 && [...matched].includes(el));
+        showFeedback('hint', `⚠️ Vous avez sélectionné ${matched.length} élément(s) mais il en faut ${expectedCount}.`);
+      } else if (matched.length > expectedCount) {
+        selectItems(el => matched.length > 0 && [...matched].includes(el));
+        showFeedback('hint', `⚠️ Trop d'éléments sélectionnés (${matched.length}). Il n'en faut que ${expectedCount}.`);
+      } else {
+        showFeedback('error', '✗ Ce n\'est pas tout à fait ça. Essayez encore !');
+      }
+    } catch(e) {
+      showFeedback('error', '✗ Sélecteur CSS invalide. Vérifiez la syntaxe.');
+    }
+
+    document.getElementById('selector-input').style.animation = 'shake 0.4s ease';
+    setTimeout(() => document.getElementById('selector-input').style.animation = '', 400);
+  }
+}
+
+function selectItems(matchFn) {
+  const table = document.getElementById('bistro-table');
+  table.querySelectorAll('plat, boisson, dessert').forEach(el => {
+    el.classList.remove('selected');
+    if (matchFn(el)) el.classList.add('selected');
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+//  FEEDBACK
+// ─────────────────────────────────────────────────────────────
+function showFeedback(type, msg) {
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback ${type} show`;
+  fb.textContent = msg;
+}
+function clearFeedback() {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  document.getElementById('bistro-table').querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+}
+
+function showHint() {
+  const lv = levels[currentLevel];
+  hintCount++;
+  if (hintCount === 1) {
+    showFeedback('hint', `💡 Indice : ${lv.hint}`);
+  } else {
+    showFeedback('hint', `💡 Réponse : ${lv.answer[0]}`);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+//  SUCCESS
+// ─────────────────────────────────────────────────────────────
+function showSuccess(lv) {
+  document.getElementById('success-emoji').textContent = lv.emoji;
+  document.getElementById('success-title').textContent = currentLevel === levels.length - 1 ? '🏆 Vous avez terminé !' : 'Parfait !';
+  document.getElementById('success-msg').textContent = lv.successMsg;
+  document.getElementById('success-overlay').classList.add('show');
+
+  const pct = (completed.size / levels.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function closeSuccessAndNext() {
+  document.getElementById('success-overlay').classList.remove('show');
+  if (currentLevel < levels.length - 1) {
+    loadLevel(currentLevel + 1);
+  } else {
+    showFinalScreen();
+  }
+}
+
+function showFinalScreen() {
+  document.getElementById('game-app').style.display = 'none';
+  document.getElementById('final-screen').classList.add('show');
+}
+
+function restartGame() {
+  completed.clear();
+  document.getElementById('game-app').style.display = 'grid';
+  document.getElementById('final-screen').classList.remove('show');
+  buildLevelNav();
+  loadLevel(0);
+}
+
+// ─────────────────────────────────────────────────────────────
+//  NAV
+// ─────────────────────────────────────────────────────────────
+function prevLevel() {
+  if (currentLevel > 0) loadLevel(currentLevel - 1);
+}
+function nextLevel() {
+  if (currentLevel < levels.length - 1) loadLevel(currentLevel + 1);
+}
+
+// ─────────────────────────────────────────────────────────────
+//  START
+// ─────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
